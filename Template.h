@@ -3,7 +3,6 @@
 #include <vector>
 #include <limits>
 #include <string>
-#include <fstream>
 #include <algorithm>
 #define INPUT_LINE(in, str) getline(in >> std::ws, str); \
                             std::cerr << str << std::endl
@@ -37,6 +36,18 @@ T GetCorrectNumber(T min, T max)
     }
     std::cerr << x << std::endl;
     return x;
+}
+inline int GetCorrectDiameter()
+{
+    int diameter;
+    do
+    {
+        std::cout << "Введите диаметр трубы (500, 700, 1000, 1400): ";
+        diameter = GetCorrectNumber(500, 1400);
+    }
+    while (diameter != 500 && diameter != 700 &&
+           diameter != 1000 && diameter != 1400);
+    return diameter;
 }
 inline int& currentID()
 {

@@ -10,6 +10,28 @@ Pipe::Pipe()
     diameter = 0;
     name = "";
     isRepair = false;
+    inputID = 0;
+    outputID = 0;
+}
+int Pipe::getID() const
+{
+    return id;
+}
+int Pipe::getDiameter() const
+{
+    return diameter;
+}
+int Pipe::getInputID() const
+{
+    return inputID;
+}
+int Pipe::getOutputID() const
+{
+    return outputID;
+}
+bool Pipe::isFree() const
+{
+    return inputID == 0 && outputID == 0;
 }
 istream& operator>>(istream& in, Pipe& pipe)
 {
@@ -19,8 +41,7 @@ istream& operator>>(istream& in, Pipe& pipe)
         INPUT_LINE(in, pipe.name);
         cout << "Введите длину трубы: ";
         pipe.length = GetCorrectNumber(1, 1000000);
-        cout << "Введите диаметр трубы: ";
-        pipe.diameter = GetCorrectNumber(1, 1000000);
+        pipe.diameter = GetCorrectDiameter();
         cout << "Труба в ремонте? (1 - да, 0 - нет): ";
         pipe.isRepair = GetCorrectNumber(0, 1);
     }
@@ -32,7 +53,7 @@ istream& operator>>(istream& in, Pipe& pipe)
         if (!in)
             return in;
         if (pipe.id >= 1 && !pipe.name.empty() &&
-            pipe.length >= 1 && pipe.diameter >= 1)
+            pipe.length >= 1 && (pipe.diameter == 500 || pipe.diameter == 700 || pipe.diameter == 1000 || pipe.diameter == 1400))
         {
             registerID(pipe.id);
         }
@@ -88,7 +109,6 @@ void addPipe(vector<Pipe>& pipes)
     Pipe pipe;
     cin >> pipe;
     pipes.push_back(pipe);
-    logAction("Добавлена труба");
 }
 void showPipes(const vector<Pipe>& pipes)
 {
@@ -109,7 +129,6 @@ void editPipe(vector<Pipe>& pipes)
         if (pipe.hasID(id))
         {
             pipe.edit();
-            logAction("Отредактирована труба");
             return;
         }
     }
@@ -124,7 +143,6 @@ void deletePipe(vector<Pipe>& pipes)
         if (pipes[i].hasID(id))
         {
             pipes.erase(pipes.begin() + i);
-            logAction("Удалена труба");
             return;
         }
     }
@@ -143,7 +161,7 @@ void batchPipes(vector<Pipe>& pipes, const vector<int>& selected, int action)
     if (action == 1)
     {
         cout << "Новое состояние ремонта (1 - да, 0 - нет): ";
-        bool repair = GetCorrectNumber(0, 1) == 1;
+        bool repair = GetCorrectNumber(0, 1);
         for (int index : selected)
             pipes[index].setRepair(repair);
         cout << "Изменено труб: " << selected.size() << "\n";
@@ -174,7 +192,7 @@ void searchPipes(vector<Pipe>& pipes)
     else
     {
         cout << "Ремонт (1 - да, 0 - нет): ";
-        bool repair = GetCorrectNumber(0, 1) == 1;
+        bool repair = GetCorrectNumber(0, 1);
         found = FindByFilter(pipes, pipeRepairFilter, repair);
     }
     if (found.empty())

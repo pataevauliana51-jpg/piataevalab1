@@ -9,6 +9,10 @@ Station::Station()
     activeWorkshops = 0;
     classNumber = 1;
 }
+int Station::getID() const
+{
+    return id;
+}
 istream& operator>>(istream& in, Station& station)
 {
     if (&in == &cin)
@@ -85,7 +89,6 @@ void addStation(vector<Station>& stations)
     Station station;
     cin >> station;
     stations.push_back(station);
-    logAction("Добавлена станция");
 }
 void showStations(const vector<Station>& stations)
 {
@@ -106,7 +109,6 @@ void editStation(vector<Station>& stations)
         if (station.hasID(id))
         {
             station.edit();
-            logAction("Отредактирована станция");
             return;
         }
     }
@@ -121,7 +123,6 @@ void deleteStation(vector<Station>& stations)
         if (stations[i].hasID(id))
         {
             stations.erase(stations.begin() + i);
-            logAction("Удалена станция");
             return;
         }
     }

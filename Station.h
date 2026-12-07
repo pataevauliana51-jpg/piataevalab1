@@ -13,6 +13,7 @@ private:
     int classNumber;
 public:
     Station();
+    int getID() const;
     bool matchesName(const std::string& text) const;
     bool matchesUnused(int percent) const;
     bool hasID(int value) const;

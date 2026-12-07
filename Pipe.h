@@ -12,8 +12,15 @@ private:
     int diameter;
     std::string name;
     bool isRepair;
+    int inputID;
+    int outputID;
 public:
     Pipe();
+    int getID() const;
+    int getDiameter() const;
+    int getInputID() const;
+    int getOutputID() const;
+    bool isFree() const;
     bool matchesName(const std::string& text) const;
     bool matchesRepair(bool repair) const;
     bool hasID(int value) const;
