@@ -7,6 +7,23 @@ class GTS
 private:
     std::vector<Pipe> pipes;
     std::vector<Station> stations;
+    void addPipe();
+    void showPipes() const;
+    void editPipe();
+    void deletePipe();
+    void searchPipes();
+    void batchPipes(const std::vector<int>& selected, int action);
+    void addStation();
+    void showStations() const;
+    void editStation();
+    void deleteStation();
+    void searchStations();
+    void saveData() const;
+    void loadData();
+    void connect();
+    void disconnect();
+    void showConnections() const;
+    void disconnectStation(int id);
 public:
     void run();
 };
