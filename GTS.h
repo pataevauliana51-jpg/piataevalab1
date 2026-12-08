@@ -7,12 +7,14 @@ class GTS
 private:
     std::vector<Pipe> pipes;
     std::vector<Station> stations;
+    void batchPipes(const std::vector<int>& selected, int action);
+    void disconnectStation(int id);
+public:
     void addPipe();
     void showPipes() const;
     void editPipe();
     void deletePipe();
     void searchPipes();
-    void batchPipes(const std::vector<int>& selected, int action);
     void addStation();
     void showStations() const;
     void editStation();
@@ -23,7 +25,5 @@ private:
     void connect();
     void disconnect();
     void showConnections() const;
-    void disconnectStation(int id);
-public:
-    void run();
+    void topologicalSort() const;
 };

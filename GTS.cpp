@@ -2,88 +2,6 @@
 #include "Template.h"
 #include <fstream>
 using namespace std;
-void printMenu()
-{
-    cout << "\nМеню:\n";
-    cout << "1. Добавить трубу\n";
-    cout << "2. Добавить станцию\n";
-    cout << "3. Показать все трубы\n";
-    cout << "4. Показать все станции\n";
-    cout << "5. Редактировать трубу\n";
-    cout << "6. Редактировать станцию\n";
-    cout << "7. Удалить трубу\n";
-    cout << "8. Удалить станцию\n";
-    cout << "9. Поиск труб\n";
-    cout << "10. Поиск станций\n";
-    cout << "11. Сохранить в файл\n";
-    cout << "12. Загрузить из файла\n";
-    cout << "13. Соединить станции\n";
-    cout << "14. Разъединить трубу\n";
-    cout << "15. Показать соединения\n";
-    cout << "0. Выход\n";
-    cout << "Введите команду: ";
-}
-void GTS::run()
-{
-    int command;
-    do
-    {
-        printMenu();
-        command = GetCorrectNumber(0, 15);
-        switch (command)
-        {
-            case 1:
-                addPipe();
-                break;
-            case 2:
-                addStation();
-                break;
-            case 3:
-                showPipes();
-                break;
-            case 4:
-                showStations();
-                break;
-            case 5:
-                editPipe();
-                break;
-            case 6:
-                editStation();
-                break;
-            case 7:
-                deletePipe();
-                break;
-            case 8:
-                deleteStation();
-                break;
-            case 9:
-                searchPipes();
-                break;
-            case 10:
-                searchStations();
-                break;
-            case 11:
-                saveData();
-                break;
-            case 12:
-                loadData();
-                break;
-            case 13:
-                connect();
-                break;
-            case 14:
-                disconnect();
-                break;
-            case 15:
-                showConnections();
-                break;
-            case 0:
-                cout << "Выход из программы\n";
-                break;
-        }
-    }
-    while (command != 0);
-}
 void GTS::addPipe()
 {
     Pipe pipe;
@@ -266,6 +184,16 @@ void GTS::deleteStation()
     {
         if (stations[i].hasID(id))
         {
+            for (const Pipe& pipe : pipes)
+            {
+                if (pipe.getInputID() == id || pipe.getOutputID() == id)
+                {
+                    cout << "Отключить трубы и удалить КС? (1 - да, 0 - нет): ";
+                    if (GetCorrectNumber(0, 1) == 0)
+                        return;
+                    break;
+                }
+            }
             disconnectStation(id);
             stations.erase(stations.begin() + i);
             cout << "Станция удалена\n";
@@ -333,6 +261,22 @@ void GTS::searchStations()
     }
     else
     {
+        bool connected = false;
+        for (int index : selected)
+        {
+            int id = stations[index].getID();
+            for (const Pipe& pipe : pipes)
+            {
+                if (pipe.getInputID() == id || pipe.getOutputID() == id)
+                    connected = true;
+            }
+        }
+        if (connected)
+        {
+            cout << "Отключить трубы и удалить выбранные КС? (1 - да, 0 - нет): ";
+            if (GetCorrectNumber(0, 1) == 0)
+                return;
+        }
         for (int i = (int)selected.size() - 1; i >= 0; i--)
         {
             disconnectStation(stations[selected[i]].getID());
@@ -506,6 +450,9 @@ void GTS::disconnect()
                 cout << "Труба уже свободна\n";
                 return;
             }
+            cout << "Отключить трубу? (1 - да, 0 - нет): ";
+            if (GetCorrectNumber(0, 1) == 0)
+                return;
             pipe.disconnect();
             cout << "Соединение удалено\n";
             return;
@@ -529,4 +476,78 @@ void GTS::showConnections() const
     }
     if (!found)
         cout << "Соединений нет\n";
+}
+void GTS::topologicalSort() const
+{
+    int n = stations.size();
+    if (n == 0)
+    {
+        cout << "Станций нет\n";
+        return;
+    }
+    vector<vector<int>> matrix(n, vector<int>(n, 0));
+    for (const Pipe& pipe : pipes)
+    {
+        if (!pipe.isFree())
+        {
+            int input = -1;
+            int output = -1;
+            for (int i = 0; i < n; i++)
+            {
+                if (stations[i].getID() == pipe.getInputID())
+                    input = i;
+                if (stations[i].getID() == pipe.getOutputID())
+                    output = i;
+            }
+            if (input != -1 && output != -1)
+                matrix[input][output] = 1;
+        }
+    }
+    vector<int> inCount(n, 0);
+    vector<int> outCount(n, 0);
+    for (int i = 0; i < n; i++)
+    {
+        for (int j = 0; j < n; j++)
+        {
+            inCount[j] += matrix[i][j];
+            outCount[i] += matrix[i][j];
+        }
+    }
+    vector<int> order;
+    vector<int> done(n, 0);
+    for (int i = 0; i < n; i++)
+    {
+        if (inCount[i] == 0 && outCount[i] == 0)
+        {
+            order.push_back(i);
+            done[i] = 1;
+        }
+    }
+    for (int step = order.size(); step < n; step++)
+    {
+        bool found = false;
+        for (int i = 0; i < n && !found; i++)
+        {
+            if (done[i] == 0 && inCount[i] == 0)
+            {
+                found = true;
+                done[i] = 1;
+                order.push_back(i);
+                for (int j = 0; j < n; j++)
+                {
+                    if (matrix[i][j] == 1)
+                        inCount[j]--;
+                }
+            }
+        }
+        if (!found)
+        {
+            cout << "Сортировка невозможна: в сети есть цикл\n";
+            return;
+        }
+    }
+    cout << "Топологическая сортировка КС: ";
+    for (int index : order)
+        cout << stations[index].getID() << " ";
+    cout << endl;
 }
