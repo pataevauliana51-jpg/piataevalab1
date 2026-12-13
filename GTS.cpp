@@ -1,6 +1,9 @@
 #include "GTS.h"
 #include "Template.h"
 #include <fstream>
+#include <queue>
+#include <climits>
+#include <algorithm>
 using namespace std;
 void GTS::addPipe()
 {
@@ -450,7 +453,7 @@ void GTS::disconnect()
                 cout << "Труба уже свободна\n";
                 return;
             }
-            cout << "Отключить трубу? (1 - да, 0 - нет): ";
+            cout << "Точно ли вы хотите отключить трубу? (1 - да, 0 - нет): ";
             if (GetCorrectNumber(0, 1) == 0)
                 return;
             pipe.disconnect();
@@ -469,8 +472,10 @@ void GTS::showConnections() const
         {
             cout << "КС " << pipe.getInputID()
                  << " -> Труба " << pipe.getID()
-                 << " -> КС " << pipe.getOutputID()
-                 << endl;
+                 << " -> КС " << pipe.getOutputID();
+            if (pipe.matchesRepair(true))
+                cout << " (в ремонте)";
+            cout << endl;
             found = true;
         }
     }
@@ -488,7 +493,7 @@ void GTS::topologicalSort() const
     vector<vector<int>> matrix(n, vector<int>(n, 0));
     for (const Pipe& pipe : pipes)
     {
-        if (!pipe.isFree())
+        if (!pipe.isFree() && pipe.matchesRepair(false))
         {
             int input = -1;
             int output = -1;
@@ -550,4 +555,86 @@ void GTS::topologicalSort() const
     for (int index : order)
         cout << stations[index].getID() << " ";
     cout << endl;
+}
+void GTS::maxFlow() const
+{
+    int n = stations.size();
+    if (n < 2)
+    {
+        cout << "Недостаточно станций\n";
+        return;
+    }
+    cout << "Введите ID начальной КС: ";
+    int input = GetCorrectNumber(1, 1000000000);
+    cout << "Введите ID конечной КС: ";
+    int output = GetCorrectNumber(1, 1000000000);
+    int source = -1;
+    int sink = -1;
+    for (int i = 0; i < n; i++)
+    {
+        if (stations[i].getID() == input)
+            source = i;
+        if (stations[i].getID() == output)
+            sink = i;
+    }
+    if (source == -1 || sink == -1 || source == sink)
+    {
+        cout << "Некорректные ID станций\n";
+        return;
+    }
+    vector<vector<long long>> capacity(n, vector<long long>(n, 0));
+    for (const Pipe& pipe : pipes)
+    {
+        if (!pipe.isFree())
+        {
+            int from = -1;
+            int to = -1;
+            for (int i = 0; i < n; i++)
+            {
+                if (stations[i].getID() == pipe.getInputID())
+                    from = i;
+                if (stations[i].getID() == pipe.getOutputID())
+                    to = i;
+            }
+            if (from != -1 && to != -1)
+                capacity[from][to] += pipe.getCapacity();
+        }
+    }
+    long long maxFlow = 0;
+    while (true)
+    {
+        vector<int> parent(n, -1);
+        queue<int> q;
+        q.push(source);
+        parent[source] = source;
+        while (!q.empty() && parent[sink] == -1)
+        {
+            int v = q.front();
+            q.pop();
+            for (int u = 0; u < n; u++)
+            {
+                if (parent[u] == -1 && capacity[v][u] > 0)
+                {
+                    parent[u] = v;
+                    q.push(u);
+                }
+            }
+        }
+        if (parent[sink] == -1)
+            break;
+        long long flow = LLONG_MAX;
+        for (int v = sink; v != source; v = parent[v])
+        {
+            int u = parent[v];
+            flow = min(flow, capacity[u][v]);
+        }
+        for (int v = sink; v != source; v = parent[v])
+        {
+            int u = parent[v];
+            capacity[u][v] -= flow;
+            capacity[v][u] += flow;
+        }
+        maxFlow += flow;
+    }
+    cout << "Максимальный поток: " << maxFlow << endl;
 }

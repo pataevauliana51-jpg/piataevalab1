@@ -23,6 +23,8 @@ void printMenu()
     cout << "14. Разъединить трубу\n";
     cout << "15. Показать соединения\n";
     cout << "16. Топологическая сортировка\n";
+    cout << "17. Максимальный поток\n";
+    cout << "18. Кратчайший путь\n";
     cout << "0. Выход\n";
     cout << "Введите команду: ";
 }
@@ -48,7 +50,7 @@ int main(int argc, char* argv[])
     do
     {
         printMenu();
-        command = GetCorrectNumber(0, 16);
+        command = GetCorrectNumber(0, 18);
         switch (command)
         {
             case 1:
@@ -98,6 +100,9 @@ int main(int argc, char* argv[])
                 break;
             case 16:
                 gts.topologicalSort();
+                break;
+            case 17: 
+                gts.maxFlow(); 
                 break;
             case 0:
                 cout << "Выход из программы\n";

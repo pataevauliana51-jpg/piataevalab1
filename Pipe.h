@@ -18,6 +18,8 @@ public:
     int getDiameter() const;
     int getInputID() const;
     int getOutputID() const;
+    int getCapacity() const;
+    int getWeight() const;
     bool isFree() const;
     void connect(int input, int output);
     void disconnect();

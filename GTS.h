@@ -26,4 +26,5 @@ public:
     void disconnect();
     void showConnections() const;
     void topologicalSort() const;
+    void maxFlow() const;
 };

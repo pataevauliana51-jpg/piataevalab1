@@ -1,5 +1,7 @@
 #include "Pipe.h"
 #include "Template.h"
+#include <cmath>
+#include <limits>
 using namespace std;
 Pipe::Pipe()
 {
@@ -130,4 +132,18 @@ bool Pipe::hasID(int value) const
 void Pipe::setRepair(bool repair)
 {
     isRepair = repair;
+}
+int Pipe::getCapacity() const
+{
+    if (isRepair || length <= 0)
+        return 0;
+    double d = diameter / 1000.0;
+    double l = length * 1000.0;
+    return static_cast<int>(10000 * sqrt(pow(d, 5) / l));
+}
+int Pipe::getWeight() const
+{
+    if (isRepair)
+        return numeric_limits<int>::max();
+    return length;
 }
