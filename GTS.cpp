@@ -4,6 +4,9 @@
 #include <queue>
 #include <climits>
 #include <algorithm>
+#include <functional>
+#include <utility>
+#include <tuple>
 using namespace std;
 void GTS::addPipe()
 {
@@ -556,20 +559,20 @@ void GTS::topologicalSort() const
         cout << stations[index].getID() << " ";
     cout << endl;
 }
-void GTS::maxFlow() const
+bool GTS::selectStations(int& source, int& sink) const
 {
     int n = stations.size();
     if (n < 2)
     {
         cout << "Недостаточно станций\n";
-        return;
+        return false;
     }
     cout << "Введите ID начальной КС: ";
     int input = GetCorrectNumber(1, 1000000000);
     cout << "Введите ID конечной КС: ";
     int output = GetCorrectNumber(1, 1000000000);
-    int source = -1;
-    int sink = -1;
+    source = -1;
+    sink = -1;
     for (int i = 0; i < n; i++)
     {
         if (stations[i].getID() == input)
@@ -580,8 +583,16 @@ void GTS::maxFlow() const
     if (source == -1 || sink == -1 || source == sink)
     {
         cout << "Некорректные ID станций\n";
-        return;
+        return false;
     }
+    return true;
+}
+void GTS::maxFlow() const
+{
+    int n = stations.size();
+    int source, sink;
+    if (!selectStations(source, sink))
+        return;
     vector<vector<long long>> capacity(n, vector<long long>(n, 0));
     for (const Pipe& pipe : pipes)
     {
@@ -637,4 +648,72 @@ void GTS::maxFlow() const
         maxFlow += flow;
     }
     cout << "Максимальный поток: " << maxFlow << endl;
+}
+void GTS::shortestPath() const
+{
+    int n = stations.size();
+    int start, sink;
+    if (!selectStations(start, sink))
+        return;
+    const long long INF = LLONG_MAX;
+    std::vector<std::tuple<int, int, int>> edges;
+    for (const Pipe& pipe : pipes)
+    {
+        if (!pipe.isFree() && pipe.matchesRepair(false))
+        {
+            int from = -1;
+            int to = -1;
+            for (int i = 0; i < n; i++)
+            {
+                if (stations[i].getID() == pipe.getInputID())
+                    from = i;
+                if (stations[i].getID() == pipe.getOutputID())
+                    to = i;
+            }
+            if (from != -1 && to != -1)
+                edges.push_back({from, to, pipe.getWeight()});
+        }
+    }
+    std::vector<std::vector<std::pair<int, long long>>> graph(n);
+    for (const auto& [u, v, w] : edges) {
+        graph[u].push_back({v, w});
+    }
+    std::vector<long long> dist(n, INF);
+    std::vector<int> previous(n, -1);
+    dist[start] = 0;
+    using Node = std::pair<long long, int>;
+    std::priority_queue<
+        Node,
+        std::vector<Node>,
+        std::greater<Node>
+    > pq;
+    pq.push({0, start});
+    while (!pq.empty()) {
+        auto [currentDist, u] = pq.top();
+        pq.pop();
+        if (currentDist != dist[u]) {
+            continue;
+        }
+        for (const auto& [v, weight] : graph[u]) {
+            long long newDist = currentDist + weight;
+            if (newDist < dist[v]) {
+                dist[v] = newDist;
+                previous[v] = u;
+                pq.push({newDist, v});
+            }
+        }
+    }
+    if (dist[sink] == INF)
+    {
+        cout << "Путь между станциями не найден\n";
+        return;
+    }
+    vector<int> path;
+    for (int v = sink; v != -1; v = previous[v])
+        path.push_back(stations[v].getID());
+    reverse(path.begin(), path.end());
+    cout << "Кратчайший путь: ";
+    for (int id : path)
+        cout << id << " ";
+    cout << "\nДлина пути: " << dist[sink] << " км\n";
 }

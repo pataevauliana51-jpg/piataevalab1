@@ -104,6 +104,9 @@ int main(int argc, char* argv[])
             case 17: 
                 gts.maxFlow(); 
                 break;
+            case 18: 
+                gts.shortestPath(); 
+                break;
             case 0:
                 cout << "Выход из программы\n";
                 break;

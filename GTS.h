@@ -9,6 +9,7 @@ private:
     std::vector<Station> stations;
     void batchPipes(const std::vector<int>& selected, int action);
     void disconnectStation(int id);
+    bool selectStations(int& source, int& sink) const;
 public:
     void addPipe();
     void showPipes() const;
@@ -27,4 +28,5 @@ public:
     void showConnections() const;
     void topologicalSort() const;
     void maxFlow() const;
+    void shortestPath() const;
 };

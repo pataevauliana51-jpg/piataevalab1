@@ -1,7 +1,7 @@
 #include "Pipe.h"
 #include "Template.h"
 #include <cmath>
-#include <limits>
+#include <climits>
 using namespace std;
 Pipe::Pipe()
 {
@@ -144,6 +144,6 @@ int Pipe::getCapacity() const
 int Pipe::getWeight() const
 {
     if (isRepair)
-        return numeric_limits<int>::max();
+        return INT_MAX;
     return length;
 }
